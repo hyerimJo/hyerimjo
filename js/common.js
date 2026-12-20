@@ -5,232 +5,122 @@ $(document).ready(function(){
 		once:true,
 	});
 
-	//header
-    $("html, body").on("mousewheel DOMMouseScroll", function(e){
-		const delta = e.originalEvent.deltaY;
-		const detail = e.originalEvent.detail;
+	(function () {
+        var box = document.querySelector('.about-result');
+        if (!box) return;
 
-		if(delta < 0 || detail < 0){
-			$("header").removeClass("down");
-		}else{ 
-			$("header").addClass("down");
-		}
-	})
+        var targets = box.querySelectorAll('[data-count]');
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) return; // 최종 숫자 그대로 표시
 
-	$("header .header_inner nav #gnb").clone().appendTo("#allmenu .allgnb");
+        var DURATION = 1400;
+        var played = false;
 
-    $("header .header_inner #menubtn").on("click",function(){
-        $("#allmenu").addClass("on");
-    })
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
-    $("#allmenu .close").on("click",function(){
-        $("#allmenu").removeClass("on");
-    })
-
-	//animation 반응형
-    $(window).on('load resize', function() {
-        const width = $(window).width();
-        if (width > 1024) {
-			//images animation
-            const images = $("main .visual .item-box .img-box figure");
-        
-            const lerp = (a, b, n) => (1 - n) * a + n * b;
-            const map = (x, a, b, c, d) => ((x - a) * (d - c)) / (b - a) + c;
-            
-            const getMousePosition = e => {
-                let posX = e.clientX;
-                let posY = e.clientY;
-        
-                return {
-                x: posX,
-                y: posY
-                };
-            };
-            
-            let mousePos = { x: $(window).width() / 2, y: $(window).height() / 2 };
-            $(window).on("mousemove", function(e) {
-                mousePos = getMousePosition(e);
-            });
-        
-            // text animation
-            gsap.fromTo('main .visual .item-box .img-box figure', {
-                ease: 'power3.inOut',
-            }, {
-                stagger: 0.1,
-                duration: 2.5,
-            });
-        
-            images.each(function() {
-                let values = { x: 0, y: 0 };
-                const xStart = gsap.utils.random(16, 64);
-                const yStart = gsap.utils.random(-16, 64);
-        
-                const render = () => {
-                values.x = lerp(
-                    values.x,
-                    map(mousePos.x, 0, $(window).width(), -xStart, xStart),
-                    0.07
-                );
-        
-                values.y = lerp(
-                    values.y,
-                    map(mousePos.y, 0, $(window).height(), -yStart, yStart),
-                    0.07
-                );
-        
-                $(this).css({
-                    transform: `translate(${values.x}px, ${values.y}px)`
-                });
-        
-                requestAnimationFrame(render);
-                };
-                render();
-            });
-			
-
-			// text seperate
-			$(".split").each(function(i) {
-				const txt = $(this).text().replace(/./g, "<span>$&</span>").replace(/\s/g, "<span class='space'>&nbsp;</span>");
-			
-				$(this).html(txt);
-			
-				const span = $(this).find("span");
-				for (let j = 0; j < span.length; j++) {
-					// 랜덤으로 animation-delay 값 설정
-					const randomDelay = Math.random() * 500; // 최대 500ms까지 랜덤으로 설정
-					$(this).find("span").eq(j).css("animation-delay", randomDelay + "ms");
-				}
-			});
-        }else{
-            var ctnBox = $("main .portfolio .ctnBox");
-            ctnBox.find('.item-box').first().remove();  // 첫 번째 슬라이드 제거
-            ctnBox.find('.item-box').last().remove(); 
-            $("main .portfolio .ctnBox").on("init", function(){
-            }).slick({
-                slidesToShow: 2,
-                arrows:false,
-                dots: true,
-                autoplay:true,
-                autoplaySpeed:7000,
-                speed : 1000,
-                responsive: [
-                    {
-                        breakpoint: 768,
-                        settings: {
-                            slidesToShow: 1,
-                        }
-                    }
-                ]
-            })
+        function countUp(el) {
+            var end = parseInt(el.dataset.count, 10);
+            var start = null;
+            function step(now) {
+            if (start === null) start = now;
+            var p = Math.min((now - start) / DURATION, 1);
+            el.textContent = Math.round(end * easeOutCubic(p));
+            if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
         }
-    })
+
+        function play() {
+            if (played) return;
+            played = true;
+            observer.disconnect();
+            targets.forEach(countUp);
+        }
+
+        // active 클래스가 붙는지 감시
+        var observer = new MutationObserver(function () {
+            if (box.classList.contains('aos-animate')) play();
+        });
+
+        // 시작 전에는 0으로
+        targets.forEach(function (el) { el.textContent = '0'; });
+
+        // 이미 active 상태면 바로 실행, 아니면 감시 시작
+        if (box.classList.contains('active')) {
+            play();
+        } else {
+            observer.observe(box, { attributes: true, attributeFilter: ['class'] });
+        }
+        })
+    ();
     
-	//content
-	gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.matchMedia({
-        "(min-width: 1024px)": function(){
+    $('header .btn-menu').on('click', function(){
+        $('header').toggleClass('is-open');
+    });
+    $('header nav a').on('click', function(){
+        $('header').removeClass('is-open');   // 메뉴 클릭하면 닫기
+    });
 
-            const containers = document.querySelectorAll('main .portfolio');
+    /* 1. 타이핑 효과 */
+    var typeText = 'Building clean, accessible web pages',
+        typeIdx  = 0,
+        $type    = $('#type');
 
-            containers.forEach(container => {
-                const ctnWrap = container.querySelector('.ctnWrap');
-                const ctnBox = container.querySelector('.ctnBox');
-                const items = ctnBox.querySelectorAll('.itemBox');
-                const numColumns = parseInt(ctnBox.getAttribute('data-columns')); // 열 개수 가져오기
-
-                const offset = 100; // 고정 오프셋 값
-
-                // 아이템들의 초기 위치 설정
-                items.forEach((item, index) => {
-                    item.style.transform = `translate(0, ${index * offset}px)`; 
-                });
-
-                const ctnBoxHeight = ctnBox.offsetHeight;
-
-                ScrollTrigger.create({
-                    trigger: container,
-                    start: 'top 50px', 
-                    pin: true, 
-                    pinSpacing: true, 
-                    anticipatePin: 1, 
-                    end: `+=${ctnBoxHeight}`, 
-                    onEnter: () => {
-                        ctnWrap.classList.add('active'); 
-
-                        setTimeout(() => {
-                            items.forEach((item, index) => {
-                                const col = index % numColumns; 
-                                const row = Math.floor(index / numColumns);
-                                const spacingX = item.offsetWidth; 
-                                const spacingY = item.offsetHeight;
-
-                                const posX = (col - (numColumns - 1) / 2) * spacingX; 
-                                const posY = row * spacingY; 
-
-                                gsap.to(item, {
-                                    x: posX,
-                                    y: posY,
-                                    ease: "power2.out", 
-                                    duration: 1
-                                });
-                            });
-                        }, 800);
-                    },
-                    onLeaveBack: () => {
-                        ctnWrap.classList.remove('active'); 
-
-                        items.forEach((item, index) => {
-                            const posY = index * offset; 
-                            gsap.to(item, {
-                                x: 0,
-                                y: posY, 
-                                ease: "power2.in",
-                            });
-                        });
-                    }
-                });
-            });
-        },
-        all: function () {
+    setTimeout(function f(){
+        if(typeIdx <= typeText.length){
+        $type.text(typeText.slice(0, typeIdx++));
+        setTimeout(f, 70);
         }
-    })   
+    }, 2000);
 
-    // img to svg
-    document.querySelectorAll('img.svg').forEach(function (img) {
-		var imgID = img.id;
-		var imgClass = img.className;
-		var imgURL = img.src;
+    /* 2. 포트폴리오 스와이퍼 */
+    var pad   = function(n){ return String(n).padStart(2, '0'); };
+    var total = $('.work-swiper .swiper-slide').length;
+    $('#tot').text(pad(total));
 
-		fetch(imgURL).then(function (response) {
-			return response.text();
-		}).then(function (text) {
+    var swiper = new Swiper('.work-swiper', {
+        slidesPerView: 'auto',
+        centeredSlides: true,
+        spaceBetween: 24,
+        loop: false,
+        grabCursor: false,
+        speed: 700,
+        mousewheel: true,
+        slideToClickedSlide: true,
+        keyboard: { enabled: true },
+        on: { init: update, slideChange: update }
+    });
 
-			var parser = new DOMParser();
-			var xmlDoc = parser.parseFromString(text, "text/xml");
+    function update(s){
+        s = s || swiper;
+        $('#cur').text(pad(s.activeIndex + 1));
+        $('#prog').css('transform', 'scaleX(' + ((s.activeIndex + 1) / total) + ')');
+    }
 
-			// Get the SVG tag, ignore the rest
-			var svg = xmlDoc.getElementsByTagName('svg')[0];
+    $('#prev').on('click', function(){ swiper.slidePrev(); });
+    $('#next').on('click', function(){ swiper.slideNext(); });
 
-			// Add replaced image's ID to the new SVG
-			if (typeof imgID !== 'undefined') {
-				svg.setAttribute('id', imgID);
-			}
-			// Add replaced image's classes to the new SVG
-			if (typeof imgClass !== 'undefined') {
-				svg.setAttribute('class', imgClass + ' replaced-svg');
-			}
+    /* 3. 커스텀 드래그 커서 */
+    var $cursor = $('#cursor'),
+        $area   = $('.work-swiper'),
+        cx = 0, cy = 0, mx = 0, my = 0;
 
-			// Remove any invalid XML tags as per http://validator.w3.org
-			svg.removeAttribute('xmlns:a');
+    $area
+        .on('mousemove', function(e){
+        mx = e.clientX;
+        my = e.clientY;
+        $cursor.addClass('is-on');
+        })
+        .on('mouseleave', function(){ $cursor.removeClass('is-on'); })
+        .on('mousedown',  function(){ $cursor.addClass('is-down'); });
 
-			// Check if the viewport is set, if the viewport is not set the SVG wont't scale.
-			if (!svg.getAttribute('viewBox') && svg.getAttribute('height') && svg.getAttribute('width')) {
-				svg.setAttribute('viewBox', '0 0 ' + svg.getAttribute('height') + ' ' + svg.getAttribute('width'))
-			}
+    $(window).on('mouseup', function(){ $cursor.removeClass('is-down'); });
 
-			// Replace image with new SVG
-			img.parentNode.replaceChild(svg, img);
-
-		});
-	});
+    (function loop(){
+        cx += (mx - cx) * .18;
+        cy += (my - cy) * .18;
+        $cursor.css({ left: cx + 'px', top: cy + 'px' });
+        requestAnimationFrame(loop);
+    })();
 });
+
