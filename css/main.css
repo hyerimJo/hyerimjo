@@ -126,10 +126,8 @@ header nav ul li a { color: #000; font-weight: bold; white-space: nowrap; }
 
 header.down, header.is-down { transform: translate(-50%, -150%); }
 
-/* 햄버거 버튼: 데스크톱에서는 숨김 */
 header .btn-menu { display: none; }
 
-/* 태블릿: 간격만 줄이기 */
 @media (max-width: 1024px) {
     header > div { padding: 5px 36px 5px 24px; }
     header nav { margin-left: 32px; }
@@ -137,7 +135,6 @@ header .btn-menu { display: none; }
     header nav ul li a { font-size: 15px; }
 }
 
-/* 모바일: 햄버거 메뉴 */
 @media (max-width: 768px) {
     header { top: 10px; width: calc(100% - 24px); }
     header > div {
@@ -243,10 +240,17 @@ figure{margin: 0;}
 .about-career ul{margin-top: 10px;font-size:15px;color:var(--sub);word-break:keep-all}
 .about-career ul li:before{content:'-'; margin-right: 5px;}
 .about-edu{font-size:15px}
-.about-result{display:flex;gap:12px}
+.about-result{display: grid;grid-template-columns: repeat(3, 1fr);gap:12px}
 .about-result li{background: #fff;border:3px solid var(--line);border-radius:var(--r);padding:clamp(20px,3vw,32px);color:#1d1d22;width: 100%;}
-.about-result strong{display:block;font-size:clamp(20px,3vw,25px);font-weight:900;line-height:1.3;color:var(--accent)}
-.about-result span{display:block;margin-top:6px;font-size:15px}
+.about-result strong{display:block;font-size:clamp(25px,3vw,38px);font-weight:900;line-height:1.3;color:var(--accent)}
+.about-result li > span{display:block;font-size:15px}
+.about-result li b{display:block; margin: 5px auto;}
+.about-result .time-span{display: inline-block;transform:translateX(-10px); opacity: 0; transition:all 0.8s 0.3s;}
+.about-result .time-span02{transition-delay: 0.7s;}
+.about-result.aos-animate .time-span{transform:translateX(0);opacity: 1;}
+@media (max-width: 768px) {
+    .about-result{ grid-template-columns: 1fr; }
+}
 
 /* skill */
 .skill-cont{overflow: hidden;mask-image: linear-gradient( to right, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 15%, hsl(0 0% 0% / 1) 75%, hsl(0 0% 0% / 0) );}
@@ -260,6 +264,10 @@ figure{margin: 0;}
     100% {
         transform: translateX(calc(-50% - 30px));
     }
+}
+@media (max-width: 768px) {
+    .skill-list{gap: 30px;}
+    .skill-list li{ width: 70px;}
 }
 
 /* work */
@@ -321,9 +329,9 @@ footer{text-align:center;font-size:13px;color:var(--sub);padding:32px 20px 48px}
 footer a{color: #6a43c0;font-weight: 500;}
 @media(max-width:720px){
     .intro-word{font-size:12vw}
-    .intro-word-1{top:6%}
-    .intro-word-2{top:34%}
-    .intro-word-3{bottom:24%}
+    .intro-word-1{top:10%}
+    .intro-word-2{top:18%}
+    .intro-word-3{bottom:22%}
     .intro-word-4{bottom:12%}
     nav a{font-size:12px}
 }
